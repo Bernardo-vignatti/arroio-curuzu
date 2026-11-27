@@ -7,6 +7,8 @@ import { makePlant } from './plant'
 import { GROUPS, lengthAt, fmt } from './data'
 
 gsap.registerPlugin(ScrollTrigger)
+// no celular, a barra de endereço que some e volta não deve recalcular as cenas (dava solavancos)
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const $ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => root.querySelector(s) as T

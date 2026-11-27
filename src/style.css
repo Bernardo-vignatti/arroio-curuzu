@@ -146,7 +146,8 @@ b {
 
 #water {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0; /* largura e altura vêm do JS (altura da tela sem a barra do navegador) */
   z-index: -1;
 }
 
@@ -1180,6 +1181,14 @@ td:last-child {
   }
   .hero__copy {
     display: contents; /* filhos entram na ordem da cena */
+  }
+  /* textos que somem/aparecem com a rolagem: camada própria, sem repintar a página */
+  .hero__title,
+  .hero__hint,
+  .hero__sub,
+  .dive,
+  .hero__reveal {
+    will-change: opacity, translate;
   }
   .hero__title {
     order: 1;

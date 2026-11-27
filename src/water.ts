@@ -80,7 +80,52 @@ export class Water {
   private dpr = 1
   private parts: Particle[] = []
   private paper: HTMLCanvasElement
-  private paperPattern: CanvasPattern | null = null
+  // camadas desenhadas uma vez (no resize) e só reposicionadas a cada quadro
+  private paperPattern!: CanvasPattern
+  private lightLayer!: HTMLCanvasElement
+  private vignette = Water.makeVignette()
+
+  /** vinheta da ocular: escurece a borda, transparente fora do círculo */
+  private static makeVignette() {
+    const c = document.createElement('canvas')
+    c.width = c.height = 256
+    const g = c.getContext('2d')!
+    const vg = g.createRadialGradient(128, 128, 128 * 0.55, 128, 128, 128)
+    vg.addColorStop(0, 'rgba(30,40,60,0)')
+    vg.addColorStop(1, 'rgba(30,40,60,0.45)')
+    g.fillStyle = vg
+    g.beginPath()
+    g.arc(128, 128, 128, 0, Math.PI * 2)
+    g.fill()
+    return c
+  }
+
+  /** luz da superfície: 3 manchas suaves, em 1/4 da resolução (é tudo degradê) */
+  private makeLight() {
+    const q = 4
+    const c = document.createElement('canvas')
+    c.width = Math.ceil((this.w * 1.3) / q)
+    c.height = Math.ceil(this.h / q)
+    const g = c.getContext('2d')!
+    for (let i = 0; i < 3; i++) {
+      const cx = c.width * (0.27 + i * 0.25)
+      const gr = g.createRadialGradient(cx, -c.height * 0.1, 0, cx, -c.height * 0.1, c.height * 0.9)
+      gr.addColorStop(0, 'rgba(170,215,190,0.11)')
+      gr.addColorStop(1, 'rgba(170,215,190,0)')
+      g.fillStyle = gr
+      g.fillRect(0, 0, c.width, c.height)
+    }
+    return c
+  }
+
+  /** papel-filtro já ampliado (1,6x) na resolução real da tela, para virar padrão */
+  private makePaperPattern() {
+    const s = 512 * 1.6 * this.dpr
+    const c = document.createElement('canvas')
+    c.width = c.height = Math.round(s)
+    c.getContext('2d')!.drawImage(this.paper, 0, 0, c.width, c.height)
+    return this.ctx.createPattern(c, 'repeat')!
+  }
   private time = 0
   /** turbidez atual (0 = nascente, 1 = urbano). */
   murk = 0
@@ -101,13 +146,22 @@ export class Water {
   }
 
   private resize() {
-    this.dpr = Math.min(devicePixelRatio || 1, 2)
+    // No celular a barra de endereço some e volta ao rolar, mudando só a altura.
+    // Recriar o canvas nessa hora apaga tudo e trava a animação. Por isso o canvas
+    // já nasce com a altura da tela SEM a barra (100lvh) e ignora essas mudanças.
+    const tall = Math.max(innerHeight, this.largeViewportHeight())
+    if (innerWidth === this.w && tall <= this.h) return
+    // celular: 1,5x de resolução basta para o fundo (o texto é HTML, sempre nítido)
+    const coarse = matchMedia('(pointer: coarse)').matches
+    this.dpr = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2)
     this.w = innerWidth
-    this.h = innerHeight
+    this.h = tall
     this.canvas.width = this.w * this.dpr
     this.canvas.height = this.h * this.dpr
     this.canvas.style.width = this.w + 'px'
     this.canvas.style.height = this.h + 'px'
+    this.lightLayer = this.makeLight()
+    this.paperPattern = this.makePaperPattern()
     const count = Math.round(Math.min(420, (this.w * this.h) / 2600))
     while (this.parts.length < count) this.parts.push(makeParticle(this.w, this.h))
     this.parts.length = count
@@ -119,6 +173,16 @@ export class Water {
       }
     }
     if (this.reduced) this.draw()
+  }
+
+  /** altura da tela com a barra do navegador recolhida (100lvh) */
+  private largeViewportHeight() {
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position:fixed;top:0;height:100lvh;width:0;visibility:hidden;pointer-events:none'
+    document.body.append(probe)
+    const hgt = probe.getBoundingClientRect().height || innerHeight
+    probe.remove()
+    return hgt
   }
 
   /** textura de papel-filtro: fibras de celulose claras, desenhada uma vez. */
@@ -229,24 +293,31 @@ export class Water {
     }
   }
 
-  private shape(ctx: CanvasRenderingContext2D, p: Particle, x: number, y: number, s: number) {
+  /** acrescenta a forma da partícula a um caminho em lote */
+  private trace(path: Path2D, p: Particle, x: number, y: number, s: number) {
     const c = Math.cos(p.a), sn = Math.sin(p.a)
-    ctx.beginPath()
     for (let i = 0; i < p.pts.length; i += 2) {
       const px = p.pts[i] * s, py = p.pts[i + 1] * s
       const rx = x + px * c - py * sn, ry = y + px * sn + py * c
-      i === 0 ? ctx.moveTo(rx, ry) : ctx.lineTo(rx, ry)
+      i === 0 ? path.moveTo(rx, ry) : path.lineTo(rx, ry)
     }
-    if (p.kind === 'fragment') {
-      ctx.closePath()
-      ctx.fill()
-    } else ctx.stroke()
+    if (p.kind === 'fragment') path.closePath()
   }
+
 
   private draw() {
     const { ctx, w, h, dpr } = this
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     const m = clamp(this.murk)
+    const L0 = this.lens
+    // lente aberta cobrindo a tela inteira: a água por trás nem aparece
+    const covered = L0.on > 0.99 && L0.r * (0.85 + 0.15 * L0.on) > Math.hypot(Math.max(L0.x, w - L0.x), Math.max(L0.y, h - L0.y)) + 2
+    if (!covered) this.drawWater(m)
+    this.drawLens()
+  }
+
+  private drawWater(m: number) {
+    const { ctx, w, h } = this
 
     // água
     const seg = m < 0.5 ? 0 : 1
@@ -256,16 +327,11 @@ export class Water {
     ctx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`
     ctx.fillRect(0, 0, w, h)
 
-    // luz filtrada vinda da superfície (cáusticas suaves); some com a turbidez
-    const light = 0.11 * (1 - m * 0.7)
-    for (let i = 0; i < 3; i++) {
-      const cx = w * (0.2 + i * 0.32) + Math.sin(this.time * 0.15 + i * 2) * w * 0.08
-      const gr = ctx.createRadialGradient(cx, -h * 0.1, 0, cx, -h * 0.1, h * 0.9)
-      gr.addColorStop(0, `rgba(170,215,190,${light})`)
-      gr.addColorStop(1, 'rgba(170,215,190,0)')
-      ctx.fillStyle = gr
-      ctx.fillRect(0, 0, w, h)
-    }
+    // luz filtrada vinda da superfície (cáusticas suaves); some com a turbidez.
+    // A luz é desenhada uma vez numa camada de baixa resolução e só deslizada aqui.
+    ctx.globalAlpha = 1 - m * 0.7
+    ctx.drawImage(this.lightLayer, -w * 0.15 + Math.sin(this.time * 0.15) * w * 0.08, 0, w * 1.3, h)
+    ctx.globalAlpha = 1
     // sedimento em suspensão: véu marrom que cresce com a turbidez
     if (m > 0.05) {
       ctx.fillStyle = `rgba(90,70,30,${m * 0.16})`
@@ -273,19 +339,30 @@ export class Water {
     }
 
     // partículas a olho nu: quase invisíveis na nascente, mais visíveis no trecho urbano
+    // em lotes: um traço por cor e por faixa de profundidade
     const visible = Math.round(this.parts.length * (0.35 + 0.65 * m))
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    for (let i = 0; i < visible; i++) {
-      const p = this.parts[i]
-      const alpha = (0.07 + m * 0.3) * (0.5 + p.depth * 0.5)
-      ctx.globalAlpha = alpha
-      ctx.strokeStyle = ctx.fillStyle = IN_WATER[p.color]
-      ctx.lineWidth = 0.8
-      this.shape(ctx, p, p.x, p.y, p.size * 0.5)
+    ctx.lineWidth = 0.8
+    for (let c = 0; c < IN_WATER.length; c++) {
+      for (const deep of [false, true]) {
+        const fibers = new Path2D(), frags = new Path2D()
+        for (let i = 0; i < visible; i++) {
+          const p = this.parts[i]
+          if (p.color !== c || (p.depth > 0.5) !== deep) continue
+          this.trace(p.kind === 'fiber' ? fibers : frags, p, p.x, p.y, p.size * 0.5)
+        }
+        ctx.globalAlpha = (0.07 + m * 0.3) * (deep ? 0.88 : 0.62)
+        ctx.strokeStyle = ctx.fillStyle = IN_WATER[c]
+        ctx.stroke(fibers)
+        ctx.fill(frags)
+      }
     }
     ctx.globalAlpha = 1
+  }
 
+  private drawLens() {
+    const { ctx, w, h } = this
     // lente do microscópio
     const L = this.lens
     if (L.on > 0.01) {
@@ -303,37 +380,56 @@ export class Water {
         ctx.fillRect(L.x - R - 30, L.y - R - 20, (R + 30) * 2, (R + 40) * 2)
       }
 
-      ctx.beginPath()
-      ctx.arc(L.x, L.y, R, 0, Math.PI * 2)
-      ctx.clip()
+      // Sem clip(): um recorte circular grande e meio fora da tela custava ~20 ms
+      // por quadro. O papel e a vinheta são preenchidos direto no círculo, e só
+      // entram as partículas que cabem inteiras dentro dele.
+      const circle = () => {
+        ctx.beginPath()
+        ctx.arc(L.x, L.y, R, 0, Math.PI * 2)
+      }
       // papel-filtro ampliado (paralaxe leve com a posição da lente)
-      // padrão repetido: sem emendas entre ladrilhos
-      this.paperPattern ??= ctx.createPattern(this.paper, 'repeat')!
-      this.paperPattern.setTransform(new DOMMatrix([1.6, 0, 0, 1.6, -L.x * 0.4, -L.y * 0.4]))
+      // ladrilho já ampliado na resolução da tela + deslocamento inteiro em pixels:
+      // o navegador copia sem reamostrar (era o passo mais caro do quadro)
+      const d = this.dpr
+      this.paperPattern.setTransform(new DOMMatrix([1 / d, 0, 0, 1 / d, Math.round(-L.x * 0.4 * d) / d, Math.round(-L.y * 0.4 * d) / d]))
       ctx.fillStyle = this.paperPattern
-      ctx.fillRect(L.x - R, L.y - R, R * 2, R * 2)
+      circle()
+      ctx.fill()
 
       // o que estava escondido: as partículas da água, ampliadas. A água é
-      // "dobrada" em ladrilhos de lado T para a lente sempre achar ~22 delas.
+      // "dobrada" em ladrilhos de lado T para a lente sempre achar lensCount delas.
+      // Desenhadas em lotes (um traço por cor e espessura) em vez de uma a uma.
       const area = Math.PI * (R / zoom) ** 2
       const T = Math.sqrt((this.parts.length * area) / this.lensCount)
       const wrap = (v: number) => ((((v + T / 2) % T) + T) % T) - T / 2
-      for (const p of this.parts) {
-        const dx = wrap(p.x - L.x), dy = wrap(p.y - L.y)
-        const sx = L.x + dx * zoom, sy = L.y + dy * zoom
-        if (Math.abs(sx - L.x) > R + 60 || Math.abs(sy - L.y) > R + 60) continue
-        ctx.strokeStyle = ctx.fillStyle = ON_PAPER[p.color]
-        ctx.globalAlpha = L.on * (0.75 + p.depth * 0.25)
-        ctx.lineWidth = p.kind === 'fiber' ? 1.6 + p.depth * 1.8 : 1
-        this.shape(ctx, p, sx, sy, p.size * zoom * 0.9)
+      ctx.globalAlpha = L.on * 0.9
+      for (let c = 0; c < ON_PAPER.length; c++) {
+        for (const thick of [false, true]) {
+          ctx.strokeStyle = ctx.fillStyle = ON_PAPER[c]
+          ctx.lineWidth = thick ? 3 : 1.9
+          const fibers = new Path2D(), frags = new Path2D()
+          let any = false
+          for (const p of this.parts) {
+            if (p.color !== c || (p.depth > 0.5) !== thick) continue
+            const dx = wrap(p.x - L.x), dy = wrap(p.y - L.y)
+            const sx = L.x + dx * zoom, sy = L.y + dy * zoom
+            const s = p.size * zoom * 0.9
+            if (Math.hypot(sx - L.x, sy - L.y) > R - s * 1.6 - 4) continue // fora ou cruzando a borda
+            if (sx < -s * 2 || sx > w + s * 2 || sy < -s * 2 || sy > h + s * 2) continue // fora da tela
+            this.trace(p.kind === 'fiber' ? fibers : frags, p, sx, sy, s)
+            any = true
+          }
+          if (!any) continue
+          ctx.stroke(fibers)
+          ctx.fill(frags)
+        }
       }
-      // vinheta da ocular
-      ctx.globalAlpha = L.on
-      const vg = ctx.createRadialGradient(L.x, L.y, R * 0.55, L.x, L.y, R)
-      vg.addColorStop(0, 'rgba(30,40,60,0)')
-      vg.addColorStop(1, 'rgba(30,40,60,0.45)')
-      ctx.fillStyle = vg
-      ctx.fillRect(L.x - R, L.y - R, R * 2, R * 2)
+      // vinheta da ocular (só enquanto a borda está na tela)
+      // (imagem pronta, só esticada até o tamanho da lente)
+      if (R < Math.hypot(w, h) / 2 + 40) {
+        ctx.globalAlpha = L.on
+        ctx.drawImage(this.vignette, L.x - R, L.y - R, R * 2, R * 2)
+      }
       ctx.restore()
 
       // aro da ocular
