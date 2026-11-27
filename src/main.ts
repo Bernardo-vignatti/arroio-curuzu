@@ -32,6 +32,15 @@ for (const a of $$<HTMLAnchorElement>('a[href^="#"]')) {
   })
 }
 
+/* ---------- versão celular x PC ----------
+   A mesma consulta está no CSS (style.css, "VERSÃO CELULAR"). Se o modo mudar
+   (janela redimensionada, tablet girado), a página recarrega na outra versão. */
+const PHONE_QUERY = '(max-width: 767px), (pointer: coarse) and (max-width: 900px)'
+const phoneMQ = matchMedia(PHONE_QUERY)
+const PHONE = phoneMQ.matches
+document.documentElement.classList.toggle('is-phone', PHONE)
+phoneMQ.addEventListener('change', () => location.reload())
+
 /* ---------- água + lente ---------- */
 const water = new Water($<HTMLCanvasElement>('#water'), reduced)
 water.start()
@@ -39,66 +48,88 @@ if (import.meta.env.DEV) Object.assign(window, { water })
 
 const hero = $('.hero')
 const lensSlot = $('.hero__lens')
-const placeLens = () => {
-  if (innerWidth >= 700) return void (water.home = null)
-  const r = lensSlot.getBoundingClientRect()
-  const y = r.top + scrollY + r.height / 2
-  water.setHome(innerWidth / 2, y, Math.max(56, Math.min(innerWidth * 0.3, r.height / 2 - 6)))
-}
-placeLens()
-addEventListener('resize', placeLens)
-document.fonts?.ready.then(placeLens)
-document.documentElement.classList.toggle('touch', matchMedia('(pointer: coarse)').matches)
-hero.addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'mouse') water.pointer(e.clientX, e.clientY)
-})
-// no toque: deslize vertical sempre rola a página; só um gesto que começa
-// na lente e vai para o lado arrasta a lente
-let touch: { x: number; y: number; decided: boolean } | null = null
-hero.addEventListener('touchstart', (e) => {
-  const t = e.touches[0]
-  touch = water.hit(t.clientX, t.clientY) ? { x: t.clientX, y: t.clientY, decided: false } : null
-}, { passive: true })
-hero.addEventListener(
-  'touchmove',
-  (e) => {
-    if (!touch) return
-    const t = e.touches[0]
-    if (!touch.decided) {
-      const dx = Math.abs(t.clientX - touch.x), dy = Math.abs(t.clientY - touch.y)
-      if (dx + dy < 6) return
-      touch.decided = true
-      if (dy > dx) return void (touch = null) // é rolagem
-      water.lens.drag = true
-    }
-    if (e.cancelable) e.preventDefault()
-    water.pointer(t.clientX, t.clientY)
-  },
-  { passive: false },
-)
-for (const ev of ['touchend', 'touchcancel'])
-  hero.addEventListener(ev, () => {
-    touch = null
-    water.lens.drag = false
-  })
-
-// a lente some conforme a abertura sai da tela; o topo se esconde ao descer
 const masthead = $('.masthead')
 let lastY = scrollY
-gsap.ticker.add(() => {
-  const r = hero.getBoundingClientRect()
-  water.lens.onTarget = clamp(1 + r.top / (r.height * 0.55))
-  if (r.bottom < 0) water.lens.on = 0
+const hideMastheadOnScroll = () => {
   const y = scrollY
   if (Math.abs(y - lastY) > 4) {
     masthead.classList.toggle('is-hidden', y > lastY && y > innerHeight * 0.5)
     lastY = y
   }
-})
+}
+
+if (PHONE) {
+  /* Celular: a rolagem é o microscópio. A lente nasce pequena e abre até
+     encher a tela, mostrando o papel do filtro e uma frase. */
+  const placeLens = () => {
+    const r = lensSlot.getBoundingClientRect()
+    const top = r.top + (scrollY - hero.offsetTop) // posição dentro do palco fixo
+    // centro e raio vêm do espaço reservado (no celular deitado ele fica à direita)
+    water.setHome(r.left + r.width / 2, top + r.height / 2, Math.max(48, Math.min(r.width * 0.46, innerWidth * 0.3, r.height / 2 - 4)), r.width / 2)
+  }
+  placeLens()
+  addEventListener('resize', placeLens)
+  document.fonts?.ready.then(placeLens)
+
+  // o bloco de texto usa display: contents no celular, então cada parte some sozinha
+  const copy = $$('.hero__title, .hero__hint, .hero__sub')
+  const dive = $('.dive')
+  const reveal = $('.hero__reveal')
+  const setOpen = (p: number) => {
+    water.open = p
+    const fade = smooth(clamp((p - 0.1) / 0.3))
+    for (const el of copy) {
+      el.style.opacity = String(1 - fade)
+      el.style.translate = `0 ${-fade * 48}px`
+    }
+    dive.style.opacity = String(1 - smooth(clamp(p / 0.12)))
+    dive.style.pointerEvents = p > 0.05 ? 'none' : ''
+    const show = smooth(clamp((p - 0.52) / 0.2))
+    reveal.style.opacity = String(show)
+    reveal.style.translate = `0 calc(-50% + ${(1 - show) * 24}px)`
+  }
+  setOpen(0)
+  const st = ScrollTrigger.create({
+    trigger: hero,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: (s) => setOpen(s.progress),
+  })
+  // o botão leva até a lente aberta, não pula a cena
+  dive.addEventListener(
+    'click',
+    (e) => {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      const y = st.start + (st.end - st.start) * 0.8
+      lenis ? lenis.scrollTo(y, { duration: 2 }) : scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' })
+    },
+    { capture: true },
+  )
+  gsap.ticker.add(() => {
+    // a lente aberta some enquanto a cena sai da tela
+    const r = hero.getBoundingClientRect()
+    water.lens.onTarget = clamp((r.bottom - innerHeight * 0.55) / (innerHeight * 0.4)) // some antes do texto seguinte entrar
+    if (r.bottom < 0) water.lens.on = 0
+    hideMastheadOnScroll()
+  })
+} else {
+  /* PC: a lente segue o mouse por cima da água. */
+  hero.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') water.pointer(e.clientX, e.clientY)
+  })
+  gsap.ticker.add(() => {
+    const r = hero.getBoundingClientRect()
+    water.lens.onTarget = clamp(1 + r.top / (r.height * 0.55))
+    if (r.bottom < 0) water.lens.on = 0
+    hideMastheadOnScroll()
+  })
+}
 
 if (!reduced) {
   gsap.from('.hero__title .line', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.12, delay: 0.15 })
-  gsap.from('.hero__sub, .hero__hint, .dive', { opacity: 0, y: 16, duration: 1.2, ease: 'expo.out', stagger: 0.1, delay: 0.6 })
+  // no celular a cena controla a opacidade desses elementos; só o título entra animado
+  if (!PHONE) gsap.from('.hero__sub, .hero__hint, .dive', { opacity: 0, y: 16, duration: 1.2, ease: 'expo.out', stagger: 0.1, delay: 0.6, clearProps: 'transform' })
 }
 
 /* turbidez por seção (a viagem controla a sua própria) */
@@ -165,18 +196,20 @@ for (const [sel, m] of murkBy) {
   $('[data-journey-plant]').append(plant.svg)
 
   // marcador no rio: comprimentos do caminho onde ficam os pontos 1, 2 e 3
-  const river = $<SVGPathElement>('#river-path')
-  const marker = $<SVGCircleElement>('.river__marker')
+  // PC: rio vertical ao lado; celular: faixa horizontal no topo
+  const river = $<SVGPathElement>(PHONE ? '#river-path-h' : '#river-path')
+  const marker = $<SVGCircleElement>(PHONE ? '.river-h .river__marker' : '.river .river__marker')
   const total = river.getTotalLength()
-  const lenAtY = (y: number) => {
+  const axis = PHONE ? 'x' : 'y'
+  const lenAt = (v: number) => {
     let best = 0, bd = 1e9
     for (let l = 0; l <= total; l += 2) {
-      const d = Math.abs(river.getPointAtLength(l).y - y)
+      const d = Math.abs(river.getPointAtLength(l)[axis] - v)
       if (d < bd) (bd = d), (best = l)
     }
     return best
   }
-  const STOP_LEN = [lenAtY(250), lenAtY(450), lenAtY(640), total]
+  const STOP_LEN = [lenAt(250), lenAt(450), lenAt(640), total] // os pontos ficam em 250/450/640 nos dois desenhos
 
   let active = -1
   const setJourney = (p: number) => {

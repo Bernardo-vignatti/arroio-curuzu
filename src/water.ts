@@ -29,6 +29,7 @@ const STOPS: [number, number, number][] = [
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const smoothstep = (t: number) => t * t * (3 - 2 * t)
 
 function pickColor() {
   const r = Math.random()
@@ -85,7 +86,7 @@ export class Water {
   murk = 0
   murkTarget = 0
   /** lente */
-  lens = { x: 0, y: 0, tx: 0, ty: 0, r: 120, on: 1, onTarget: 1, drag: false, lastInput: -1e9 }
+  lens = { x: 0, y: 0, tx: 0, ty: 0, r: 120, on: 1, onTarget: 1, lastInput: -1e9 }
   private running = true
 
   constructor(private canvas: HTMLCanvasElement, private reduced: boolean) {
@@ -151,9 +152,9 @@ export class Water {
   }
 
   /** no celular, a lente mora no espaço livre entre o texto e o botão */
-  home: { x: number; y: number; r: number } | null = null
-  setHome(x: number, y: number, r: number) {
-    this.home = { x, y, r }
+  home: { x: number; y: number; r: number; span: number } | null = null
+  setHome(x: number, y: number, r: number, span: number) {
+    this.home = { x, y, r, span }
     this.lens.r = r
     if (this.lens.lastInput < 0) {
       this.lens.x = this.lens.tx = x
@@ -179,8 +180,24 @@ export class Water {
     requestAnimationFrame(this.loop)
   }
 
+  /** celular: quanto a lente já abriu com a rolagem (0 = fechada, 1 = tela cheia) */
+  open = 0
+  private zoom = 3.2
+  private lensCount = 22
+
   private step() {
     const L = this.lens
+    const H = this.home
+    if (H) {
+      // celular: a rolagem abre a lente do lugar dela até cobrir a tela
+      const e = smoothstep(clamp((this.open - 0.1) / 0.45))
+      const drift = this.reduced ? 0 : Math.sin(this.time * 0.35) * (1 - e) * Math.max(0, H.span - H.r - 12)
+      L.tx = lerp(H.x + drift, this.w / 2, e) // aberta, centraliza na tela
+      L.ty = lerp(H.y, this.h / 2, e)
+      L.r = lerp(H.r, Math.hypot(this.w, this.h) / 2 + 24, e)
+      this.zoom = lerp(3.2, 5.4, e)
+      this.lensCount = lerp(22, 90, e)
+    }
     if (this.reduced) {
       // movimento reduzido: nada flutua; a cor da água e a lente mudam sem animação
       L.on = L.onTarget
@@ -189,19 +206,12 @@ export class Water {
       L.y = L.ty
       return
     }
-    // sem interação por 3 s: a lente passeia sozinha (útil no celular)
-    if (this.time - L.lastInput > 3 && !L.drag) {
-      const H = this.home
-      if (H) {
-        // passeia só na horizontal, sem cobrir o texto
-        L.tx = H.x + Math.sin(this.time * 0.23) * Math.max(0, this.w / 2 - H.r - 16)
-        L.ty = H.y
-      } else {
-        L.tx = this.w * 0.7 + Math.sin(this.time * 0.23) * this.w * 0.12
-        L.ty = this.h * 0.52 + Math.sin(this.time * 0.31 + 1) * this.h * 0.08
-      }
+    // PC sem mouse por 3 s: a lente passeia sozinha
+    if (!H && this.time - L.lastInput > 3) {
+      L.tx = this.w * 0.7 + Math.sin(this.time * 0.23) * this.w * 0.12
+      L.ty = this.h * 0.52 + Math.sin(this.time * 0.31 + 1) * this.h * 0.08
     }
-    const k = L.drag ? 0.35 : 0.08
+    const k = H ? 0.25 : 0.08
     L.x += (L.tx - L.x) * k
     L.y += (L.ty - L.y) * k
     L.on += (L.onTarget - L.on) * 0.08
@@ -280,7 +290,7 @@ export class Water {
     const L = this.lens
     if (L.on > 0.01) {
       const R = L.r * (0.85 + 0.15 * L.on)
-      const zoom = 3.2
+      const zoom = this.zoom
       ctx.save()
       ctx.globalAlpha = L.on
       // sombra da lente na água
@@ -304,7 +314,7 @@ export class Water {
       // o que estava escondido: as partículas da água, ampliadas. A água é
       // "dobrada" em ladrilhos de lado T para a lente sempre achar ~22 delas.
       const area = Math.PI * (R / zoom) ** 2
-      const T = Math.sqrt((this.parts.length * area) / 22)
+      const T = Math.sqrt((this.parts.length * area) / this.lensCount)
       const wrap = (v: number) => ((((v + T / 2) % T) + T) % T) - T / 2
       for (const p of this.parts) {
         const dx = wrap(p.x - L.x), dy = wrap(p.y - L.y)
@@ -339,10 +349,5 @@ export class Water {
       ctx.stroke()
       ctx.restore()
     }
-  }
-
-  /** a lente cobre o ponto? (para arrastar) */
-  hit(x: number, y: number) {
-    return Math.hypot(x - this.lens.x, y - this.lens.y) < this.lens.r + 12
   }
 }

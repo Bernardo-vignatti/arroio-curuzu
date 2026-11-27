@@ -42,24 +42,33 @@
     <main>
       <!-- ABERTURA -->
       <section class="hero" id="topo">
-        <div class="hero__copy">
-          <h1 class="hero__title">
-            <span class="line">Essa água</span>
-            <span class="line">parece limpa.</span>
-          </h1>
-          <p class="hero__sub">
-            Poluição invisível no Arroio do Curuzu, em Flores da Cunha (RS): o que ela faz com a vida das plantas.
-          </p>
-          <p class="hero__hint" data-hint>
-            <span class="hint-desktop">Passe o mouse e olhe pela lente.</span>
-            <span class="hint-touch">Arraste a lente pela água.</span>
-          </p>
+        <div class="hero__stage">
+          <div class="hero__copy">
+            <h1 class="hero__title">
+              <span class="line">Essa água</span>
+              <span class="line">parece limpa.</span>
+            </h1>
+            <p class="hero__sub">
+              Poluição invisível no Arroio do Curuzu, em Flores da Cunha (RS): o que ela faz com a vida das plantas.
+            </p>
+            <p class="hero__hint">
+              <span class="only-pc">Passe o mouse e olhe pela lente.</span>
+              <span class="only-phone">Role para olhar mais de perto.</span>
+            </p>
+          </div>
+          <div class="hero__lens" aria-hidden="true"></div>
+          <!-- só no celular: aparece no papel do filtro quando a lente abre -->
+          <div class="hero__reveal">
+            <p class="hero__reveal-big">De perto, a&nbsp;história é&nbsp;outra.</p>
+            <p>Fibras e fragmentos de plástico menores que um grão de arroz podem estar escondidos na água do arroio.</p>
+            <p class="hero__reveal-note">Ilustração. As fotos reais do microscópio estão mais abaixo.</p>
+          </div>
+          <a class="dive" href="#plastico">
+            <span class="only-pc">Descer o arroio</span>
+            <span class="only-phone">Olhar de perto</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" /></svg>
+          </a>
         </div>
-        <div class="hero__lens" aria-hidden="true"></div>
-        <a class="dive" href="#plastico" data-scrollto>
-          Descer o arroio
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" /></svg>
-        </a>
       </section>
 
       <!-- O QUE É MICROPLÁSTICO -->
@@ -138,6 +147,20 @@
                 <circle cx="70" cy="640" r="5" /><text x="84" y="636">3</text>
               </g>
               <circle class="river__marker" r="9" cx="66" cy="0" />
+            </svg>
+          </figure>
+
+          <!-- celular: o rio vira uma faixa horizontal no topo, com o nome de cada trecho -->
+          <figure class="river-h" aria-hidden="true">
+            <svg viewBox="0 0 820 132">
+              <path class="river__bank" d="M0 46 C 90 10, 160 82, 250 46 S 380 8, 450 50 S 560 86, 640 46 S 740 18, 820 46" />
+              <path class="river__water" id="river-path-h" d="M0 46 C 90 10, 160 82, 250 46 S 380 8, 450 50 S 560 86, 640 46 S 740 18, 820 46" />
+              <g class="river__stops">
+                <circle cx="250" cy="46" r="9" /><text x="250" y="118" text-anchor="middle">Rural</text>
+                <circle cx="450" cy="50" r="9" /><text x="450" y="118" text-anchor="middle">Transição</text>
+                <circle cx="640" cy="46" r="9" /><text x="640" y="118" text-anchor="middle">Urbano</text>
+              </g>
+              <circle class="river__marker" r="15" cx="0" cy="46" />
             </svg>
           </figure>
 
@@ -243,6 +266,7 @@
         <div class="lens__copy">
           <h2>Sob a lente</h2>
           <p class="lead">No laboratório, a água das amostras passou por um filtro, que depois olhamos no microscópio. O fundo claro é o papel do filtro. O resto é o que ficou preso nele.</p>
+          <p class="lens__swipe only-phone" aria-hidden="true">Deslize as fotos para o lado →</p>
         </div>
         <ul class="lens__strip">
           <li><figure><img src="/img/filtro-fibra-enrolada-480.webp" srcset="/img/filtro-fibra-enrolada-480.webp 480w, /img/filtro-fibra-enrolada-900.webp 900w" sizes="(min-width: 900px) 22vw, 70vw" alt="Fibra azul enrolada sobre o papel do filtro, vista no microscópio." loading="lazy" /><figcaption>Fibra azul enrolada</figcaption></figure></li>

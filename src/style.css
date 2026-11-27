@@ -256,29 +256,24 @@ b {
   }
 }
 
-/* ---------- abertura ---------- */
+/* ---------- abertura (PC) ---------- */
 .hero {
   position: relative;
+  user-select: none;
+}
+.hero__stage {
   min-height: 100svh;
   padding: clamp(6rem, 16vh, 11rem) var(--pad) 2.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 2rem;
-  user-select: none;
 }
 .hero__lens {
   flex: 1 1 auto;
-  min-height: 9.5rem; /* no celular, a lente mora aqui */
 }
-@media (max-height: 720px) and (max-width: 699px) {
-  .hero {
-    padding-top: 4.75rem;
-    gap: 1rem;
-  }
-  .hero__title {
-    margin-bottom: 1rem;
-  }
+.hero__reveal {
+  display: none;
 }
 .hero__copy {
   max-width: 44rem;
@@ -307,12 +302,8 @@ b {
   font-size: 0.9rem;
   color: var(--bone-dim);
 }
-.hint-touch,
-.touch .hint-desktop {
+.only-phone {
   display: none;
-}
-.touch .hint-touch {
-  display: inline;
 }
 .dive {
   align-self: flex-start;
@@ -1158,4 +1149,187 @@ td:last-child {
     transition-duration: 0.01ms !important;
     animation: none !important;
   }
+}
+
+/* =====================================================================
+   VERSÃO CELULAR
+   Mesma consulta do main.ts (PHONE_QUERY). No celular a página não é o PC
+   encolhido: a abertura vira uma cena de rolagem e o rio vira uma faixa.
+   ===================================================================== */
+@media (max-width: 767px), (pointer: coarse) and (max-width: 900px) {
+  .only-pc {
+    display: none;
+  }
+  .only-phone {
+    display: inline;
+  }
+
+  /* abertura: rolar = abrir a lente do microscópio */
+  .hero {
+    height: 280svh;
+  }
+  .hero__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+    padding: max(4.6rem, calc(env(safe-area-inset-top) + 3.6rem)) var(--pad) max(1.4rem, env(safe-area-inset-bottom));
+    gap: 0.9rem;
+    justify-content: flex-start;
+  }
+  .hero__copy {
+    display: contents; /* filhos entram na ordem da cena */
+  }
+  .hero__title {
+    order: 1;
+    font-size: clamp(3rem, 1.2rem + 9.6vw, 4.4rem);
+    margin: 0;
+  }
+  .hero__lens {
+    order: 2;
+    min-height: 8rem;
+  }
+  .hero__hint {
+    order: 3;
+    margin: -0.4rem 0 0;
+    text-align: center;
+    color: var(--bone);
+    font-size: 0.95rem;
+  }
+  .hero__sub {
+    order: 4;
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--bone-dim);
+    max-width: none;
+  }
+  .dive {
+    order: 5;
+    align-self: stretch;
+    justify-content: center;
+    min-height: 3.5rem;
+  }
+  .hero__reveal {
+    display: block;
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    top: 50%;
+    translate: 0 -50%;
+    margin-top: 0;
+    padding: 2.2rem 1.4rem;
+    color: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    /* halo de papel atrás do texto, para as fibras não atrapalharem a leitura */
+    background: radial-gradient(closest-side, rgb(236 235 226 / 0.94) 60%, rgb(236 235 226 / 0));
+  }
+  .hero__reveal p {
+    font-size: 1.08rem;
+    line-height: 1.45;
+    max-width: 30ch;
+    margin: 0 auto 0.9rem;
+    text-align: center;
+  }
+  .hero__reveal .hero__reveal-big {
+    font-family: var(--display);
+    font-weight: 760;
+    font-size: clamp(2.3rem, 1.2rem + 6vw, 3.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    max-width: 12ch;
+    color: var(--ink);
+  }
+  .hero__reveal .hero__reveal-note {
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+    margin: 0 auto;
+  }
+
+  /* viagem: o rio vira uma faixa horizontal no topo, com nomes */
+  .journey__stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 0.8rem;
+    padding: max(3.4rem, calc(env(safe-area-inset-top) + 2.6rem)) var(--pad) max(1rem, env(safe-area-inset-bottom));
+  }
+  .river {
+    display: none;
+  }
+  .journey__stage .river-h {
+    display: block;
+    margin: 0;
+  }
+  .river-h svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .river-h .river__stops text {
+    font-size: 30px;
+    font-family: var(--body);
+    font-weight: 600;
+    fill: var(--bone-dim);
+  }
+  .stop h3 {
+    font-size: clamp(1.8rem, 1rem + 4.4vw, 2.4rem);
+  }
+  .journey__plant {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+.river-h {
+  display: none;
+}
+
+/* celular deitado: texto à esquerda, lente à direita */
+@media (orientation: landscape) and (max-height: 500px) {
+  .is-phone .hero__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 1.5rem;
+    row-gap: 0.6rem;
+    padding-top: 3.8rem;
+  }
+  .is-phone .hero__title {
+    grid-column: 1;
+    font-size: clamp(2.2rem, 1rem + 4vw, 3rem);
+  }
+  .is-phone .hero__sub {
+    grid-column: 1;
+    font-size: 0.92rem;
+  }
+  .is-phone .hero__hint {
+    grid-column: 1;
+    text-align: left;
+    margin: 0;
+  }
+  .is-phone .dive {
+    grid-column: 1;
+    align-self: end;
+    min-height: 3rem;
+  }
+  .is-phone .hero__lens {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    min-height: 0;
+  }
+  .is-phone .journey__stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-top: 3.2rem;
+  }
+  .is-phone .river-h {
+    grid-column: 1 / -1;
+  }
+  .is-phone .river-h svg {
+    max-height: 3.2rem;
+  }
+}
+.lens__swipe {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
 }
