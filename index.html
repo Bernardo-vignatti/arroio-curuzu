@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Poluição Invisível no Arroio do Curuzu</title>
+    <meta name="description" content="A água do Arroio do Curuzu parece limpa. Medimos o que ela faz com as raízes da cebolinha, do trecho rural ao urbano. Pesquisa da Turma 105, Colégio São José." />
+    <meta name="theme-color" content="#05110f" />
+    <meta property="og:title" content="Poluição Invisível no Arroio do Curuzu" />
+    <meta property="og:description" content="Essa água parece limpa. Será? Uma pesquisa da Turma 105 do Colégio São José." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <canvas id="water" aria-hidden="true"></canvas>
+
+    <a class="skip" href="#arroio">Pular para a pesquisa</a>
+
+    <header class="masthead">
+      <a href="#topo" class="masthead__mark" aria-label="Voltar ao início">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.6 6.5 8.6 6.5 12a6.5 6.5 0 0 1-13 0c0-3.4 2.9-7.4 6.5-12Z" /><path class="mark-fiber" d="M8.6 15.2c1.2-1.6 2.4.4 3.6-.9s2.2-.6 3.2.5" /></svg>
+        Arroio do Curuzu
+      </a>
+    </header>
+
+    <!-- Profundímetro: onde você está no arroio (desktop) -->
+    <nav class="gauge" aria-label="Seções">
+      <ol>
+        <li><a href="#topo" data-gauge="0">Superfície</a></li>
+        <li><a href="#arroio" data-gauge="1">Ponto 1</a></li>
+        <li><a href="#arroio" data-gauge="2">Ponto 2</a></li>
+        <li><a href="#arroio" data-gauge="3">Ponto 3</a></li>
+        <li><a href="#experimento" data-gauge="4">Experimento</a></li>
+        <li><a href="#lente" data-gauge="5">Sob a lente</a></li>
+        <li><a href="#comunidade" data-gauge="6">Comunidade</a></li>
+        <li><a href="#agir" data-gauge="7">O que fazer</a></li>
+      </ol>
+    </nav>
+
+    <main>
+      <!-- ABERTURA -->
+      <section class="hero" id="topo">
+        <div class="hero__copy">
+          <h1 class="hero__title">
+            <span class="line">Essa água</span>
+            <span class="line">parece limpa.</span>
+          </h1>
+          <p class="hero__sub">
+            Poluição invisível no Arroio do Curuzu, em Flores da Cunha (RS): o que ela faz com a vida das plantas.
+          </p>
+          <p class="hero__hint" data-hint>
+            <span class="hint-desktop">Passe o mouse e olhe pela lente.</span>
+            <span class="hint-touch">Arraste a lente pela água.</span>
+          </p>
+        </div>
+        <div class="hero__lens" aria-hidden="true"></div>
+        <a class="dive" href="#plastico" data-scrollto>
+          Descer o arroio
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" /></svg>
+        </a>
+      </section>
+
+      <!-- O QUE É MICROPLÁSTICO -->
+      <section class="explain" id="plastico">
+        <div class="explain__ruler" aria-hidden="true">
+          <svg viewBox="0 0 600 150" class="mm">
+            <g class="mm__ticks"></g>
+            <path class="mm__bracket" d="M40 112 v12 h250 v-12" />
+            <text x="165" y="146" text-anchor="middle" class="mm__label">5 mm</text>
+            <!-- pedaço de garrafa quebrando em fragmentos -->
+            <g class="mm__shards">
+              <path d="M360 40 l38 -6 l10 30 l-30 14 l-22 -12 z" />
+              <path d="M418 36 l22 6 l-4 20 l-24 -2 z" />
+              <path d="M452 52 l14 -2 l4 12 l-14 6 z" />
+              <path d="M484 58 l8 0 l2 7 l-9 2 z" />
+              <path d="M508 62 l5 1 l0 5 l-5 0 z" />
+              <path d="M528 64 l3 0 l0 3 l-3 0 z" />
+              <circle cx="546" cy="66" r="1.4" />
+              <circle cx="558" cy="66" r="0.9" />
+            </g>
+          </svg>
+        </div>
+        <div class="explain__copy">
+          <h2>Menor que um grão de arroz</h2>
+          <p class="lead">
+            Microplásticos são pedaços de plástico com menos de <strong>5 milímetros</strong>. Eles surgem quando sacolas, garrafas e embalagens jogadas na margem se quebram com o sol, a chuva e o atrito.
+          </p>
+          <p>
+            O problema não é só o tamanho. Essas partículas funcionam como <em>esponjas</em>: absorvem metais pesados e outros poluentes da água e os levam para dentro dos seres vivos. Um arroio sem lixo boiando ainda pode estar contaminado.
+          </p>
+        </div>
+      </section>
+
+      <!-- VIAGEM PELO ARROIO -->
+      <section class="journey" id="arroio" aria-labelledby="journey-title">
+        <div class="journey__stage">
+          <div class="journey__photos" aria-hidden="true">
+            <img data-photo="0" src="/img/arroio-cascata-800.webp" srcset="/img/arroio-cascata-800.webp 800w, /img/arroio-cascata-1600.webp 1600w" sizes="100vw" alt="" loading="lazy" />
+            <img data-photo="1" src="/img/arroio-raso-800.webp" srcset="/img/arroio-raso-800.webp 800w, /img/arroio-raso-1600.webp 1600w" sizes="100vw" alt="" loading="lazy" />
+            <img data-photo="2" src="/img/urbano-garrafa-800.webp" srcset="/img/urbano-garrafa-800.webp 800w, /img/urbano-garrafa-1600.webp 1600w" sizes="100vw" alt="" loading="lazy" />
+            <img data-photo="3" src="/img/bioensaio-frascos-800.webp" srcset="/img/bioensaio-frascos-800.webp 800w, /img/bioensaio-frascos-1600.webp 1600w" sizes="100vw" alt="" loading="lazy" />
+          </div>
+
+          <figure class="river" aria-hidden="true">
+            <svg viewBox="0 0 140 820" preserveAspectRatio="xMidYMid meet">
+              <!-- zona rural: morros e árvores -->
+              <g class="river__land river__land--rural">
+                <path d="M0 70 Q30 30 62 62 T140 52" />
+                <circle cx="22" cy="120" r="9" /><path d="M22 129v10" />
+                <circle cx="38" cy="150" r="7" /><path d="M38 157v8" />
+                <circle cx="112" cy="140" r="10" /><path d="M112 150v10" />
+                <circle cx="120" cy="196" r="7" /><path d="M120 203v8" />
+                <circle cx="18" cy="230" r="8" /><path d="M18 238v9" />
+              </g>
+              <!-- transição: cercas e lavoura -->
+              <g class="river__land river__land--trans">
+                <path d="M8 360h34M8 352v16M20 352v16M32 352v16M42 352v16" />
+                <path d="M100 400h32M100 392v16M112 392v16M124 392v16" />
+                <path d="M6 440h30M6 448h30M6 456h30" />
+                <rect x="104" y="458" width="16" height="12" rx="1" />
+                <path d="M102 458l10 -8l10 8" />
+              </g>
+              <!-- urbano: casas e prédios -->
+              <g class="river__land river__land--urban">
+                <path d="M6 610h14v-16l7-6l7 6v16h4v-30h12v30" />
+                <path d="M96 640h10v-22h14v22h4v-34h14v34" />
+                <path d="M4 700h12v-14l6-5l6 5v14h8v-26h10v26" />
+                <path d="M100 740h12v-18h12v18h12v-28" />
+                <path d="M8 776h40M96 790h40" />
+              </g>
+              <path class="river__bank" d="M66 0 C 20 90, 110 160, 70 250 S 18 380, 64 450 S 112 560, 70 640 S 40 740, 70 820" />
+              <path class="river__water" id="river-path" d="M66 0 C 20 90, 110 160, 70 250 S 18 380, 64 450 S 112 560, 70 640 S 40 740, 70 820" />
+              <g class="river__stops">
+                <circle cx="70" cy="250" r="5" /><text x="84" y="246">1</text>
+                <circle cx="64" cy="450" r="5" /><text x="78" y="446">2</text>
+                <circle cx="70" cy="640" r="5" /><text x="84" y="636">3</text>
+              </g>
+              <circle class="river__marker" r="9" cx="66" cy="0" />
+            </svg>
+          </figure>
+
+          <h2 class="sr-only" id="journey-title">Viagem pelo arroio, do trecho rural ao urbano</h2>
+
+          <div class="journey__panels">
+            <article class="stop" data-stop="0">
+              <h3><span class="stop__num">Ponto 1&nbsp;·</span> Zona rural</h3>
+              <dl class="stop__water">
+                <div><dt>Água</dt><dd>Transparente</dd></div>
+                <div><dt>Cheiro</dt><dd>Nenhum</dd></div>
+                <div><dt>Partículas visíveis</dt><dd>Nenhuma</dd></div>
+              </dl>
+              <p>Perto da nascente, a água parece intacta. Mesmo assim, as raízes cresceram um pouco menos do que na água mineral.</p>
+            </article>
+            <article class="stop" data-stop="1">
+              <h3><span class="stop__num">Ponto 2&nbsp;·</span> Zona de transição</h3>
+              <dl class="stop__water">
+                <div><dt>Água</dt><dd>Levemente turva</dd></div>
+                <div><dt>No fundo</dt><dd>Pequenos sedimentos</dd></div>
+                <div><dt>Na margem</dt><dd>Resíduos plásticos</dd></div>
+              </dl>
+              <p>Onde começam as casas, começam os resíduos. A inibição das raízes mais que dobra.</p>
+            </article>
+            <article class="stop" data-stop="2">
+              <h3><span class="stop__num">Ponto 3&nbsp;·</span> Zona urbana</h3>
+              <dl class="stop__water">
+                <div><dt>Água</dt><dd>Muito turva, cor alterada</dd></div>
+                <div><dt>Cheiro</dt><dd>Forte</dd></div>
+                <div><dt>Partículas visíveis</dt><dd>Em suspensão e embalagens nas margens</dd></div>
+              </dl>
+              <p>No bairro Pérola, as raízes escureceram, as pontas necrosaram e as raízes secundárias não nasceram.</p>
+            </article>
+            <article class="stop" data-stop="3">
+              <h3><span class="stop__num">Laboratório&nbsp;·</span> água com microplástico</h3>
+              <p>Para comparar, colocamos microplástico de propósito em água mineral. Foi o pior resultado e o mais parecido com o do Ponto 3.</p>
+              <p class="stop__note">Isso é um indício, não uma prova: sem análise espectroscópica, não dá para dizer que o efeito no arroio vem só do microplástico. A água urbana carrega vários poluentes juntos.</p>
+            </article>
+          </div>
+
+          <div class="journey__plant">
+            <div class="journey__plantbox" data-journey-plant></div>
+            <p class="inhib" aria-live="polite">
+              <span class="inhib__value" data-inhib>8,9%</span>
+              <span class="inhib__label">menos raiz que na água mineral, depois de 7 dias</span>
+            </p>
+            <p class="legend"><span class="legend__ghost"></span> raízes na água mineral (4,5 cm)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- O EXPERIMENTO -->
+      <section class="method" id="experimento">
+        <div class="method__copy">
+          <h2>Sete dias, cinco águas</h2>
+          <p class="lead">
+            Usamos a cebolinha (<i>Allium fistulosum</i>) como bioindicador: as raízes dela crescem rápido e reagem a contaminantes na água.
+          </p>
+          <ul class="facts">
+            <li><strong>10 bulbos</strong> do mesmo tamanho, 2 por grupo</li>
+            <li><strong>5 grupos</strong>: água mineral, Pontos 1, 2 e 3 e água com microplástico</li>
+            <li><strong>7 dias</strong> medindo as raízes com régua milimetrada</li>
+            <li><strong>Só vidro e metal</strong> na coleta, para não contaminar as amostras com fibras de plástico</li>
+          </ul>
+        </div>
+        <div class="method__photos">
+          <figure>
+            <img src="/img/bioensaio-fileira-800.webp" srcset="/img/bioensaio-fileira-800.webp 800w, /img/bioensaio-fileira-1600.webp 1600w" sizes="(min-width: 900px) 40vw, 90vw" alt="Os bulbos de cebolinha em copos, enfileirados junto à janela, durante o bioensaio." loading="lazy" />
+            <figcaption>O bioensaio montado junto à janela.</figcaption>
+          </figure>
+          <figure>
+            <img src="/img/bioensaio-cima-800.webp" srcset="/img/bioensaio-cima-800.webp 800w, /img/bioensaio-cima-1600.webp 1600w" sizes="(min-width: 900px) 30vw, 90vw" alt="Vista de cima dos bulbos e dos frascos de vidro com as amostras de água." loading="lazy" />
+            <figcaption>Frascos de vidro com as amostras de cada ponto.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="growth" id="crescimento" aria-labelledby="growth-title">
+        <div class="growth__track">
+        <div class="growth__stage">
+          <div class="growth__head">
+            <h2 id="growth-title">As raízes, dia a dia</h2>
+            <p class="growth__day" aria-hidden="true"><span>Dia</span> <b data-day>1</b></p>
+          </div>
+          <div class="growth__plants" data-growth></div>
+          <input class="growth__slider" type="range" min="1" max="7" step="0.01" value="1" aria-label="Dia do experimento" data-day-slider />
+        </div>
+        </div>
+        <details class="table">
+          <summary>Ver a tabela com todas as medidas</summary>
+          <div class="table__wrap">
+            <table>
+              <caption>Comprimento médio das raízes (cm) e inibição em relação ao controle</caption>
+              <thead><tr><th scope="col">Grupo</th><th scope="col">D1</th><th scope="col">D2</th><th scope="col">D3</th><th scope="col">D4</th><th scope="col">D5</th><th scope="col">D6</th><th scope="col">D7</th><th scope="col">Inibição</th></tr></thead>
+              <tbody data-table></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- SOB A LENTE -->
+      <section class="lens" id="lente">
+        <div class="lens__copy">
+          <h2>Sob a lente</h2>
+          <p class="lead">No laboratório, a água das amostras passou por um filtro, que depois olhamos no microscópio. O fundo claro é o papel do filtro. O resto é o que ficou preso nele.</p>
+        </div>
+        <ul class="lens__strip">
+          <li><figure><img src="/img/filtro-fibra-enrolada-480.webp" srcset="/img/filtro-fibra-enrolada-480.webp 480w, /img/filtro-fibra-enrolada-900.webp 900w" sizes="(min-width: 900px) 22vw, 70vw" alt="Fibra azul enrolada sobre o papel do filtro, vista no microscópio." loading="lazy" /><figcaption>Fibra azul enrolada</figcaption></figure></li>
+          <li><figure><img src="/img/filtro-fibra-larga-480.webp" srcset="/img/filtro-fibra-larga-480.webp 480w, /img/filtro-fibra-larga-900.webp 900w" sizes="(min-width: 900px) 22vw, 70vw" alt="Fibra azul larga e achatada atravessando o campo do microscópio." loading="lazy" /><figcaption>Fibra larga e achatada</figcaption></figure></li>
+          <li><figure><img src="/img/filtro-fragmento-azul-480.webp" srcset="/img/filtro-fragmento-azul-480.webp 480w, /img/filtro-fragmento-azul-900.webp 900w" sizes="(min-width: 900px) 22vw, 70vw" alt="Fragmento azul isolado sobre fundo esverdeado." loading="lazy" /><figcaption>Fragmento azul</figcaption></figure></li>
+          <li><figure><img src="/img/filtro-fibras-escuras-480.webp" srcset="/img/filtro-fibras-escuras-480.webp 480w, /img/filtro-fibras-escuras-900.webp 900w" sizes="(min-width: 900px) 22vw, 70vw" alt="Feixe de fibras escuras emaranhadas." loading="lazy" /><figcaption>Fibras escuras emaranhadas</figcaption></figure></li>
+          <li><figure><img src="/img/filtro-fibra-fina-480.webp" srcset="/img/filtro-fibra-fina-480.webp 480w, /img/filtro-fibra-fina-900.webp 900w" sizes="(min-width: 900px) 22vw, 70vw" alt="Fibra azul muito fina e curva." loading="lazy" /><figcaption>Fibra fina</figcaption></figure></li>
+          <li><figure><img src="/img/filtro-fragmento-ocre-480.webp" srcset="/img/filtro-fragmento-ocre-480.webp 480w, /img/filtro-fragmento-ocre-900.webp 900w" sizes="(min-width: 900px) 22vw, 70vw" alt="Fragmento cor de ocre entre as fibras do filtro." loading="lazy" /><figcaption>Fragmento ocre</figcaption></figure></li>
+          <li><figure><img src="/img/filtro-fibra-emaranhada-480.webp" srcset="/img/filtro-fibra-emaranhada-480.webp 480w, /img/filtro-fibra-emaranhada-900.webp 900w" sizes="(min-width: 900px) 22vw, 70vw" alt="Fibra clara com pontas desfiadas." loading="lazy" /><figcaption>Fibra desfiada</figcaption></figure></li>
+        </ul>
+        <p class="lens__note">Essas partículas são <strong>possíveis microplásticos</strong>. Para confirmar o tipo de plástico, seria preciso uma análise espectroscópica, que fica para pesquisas futuras.</p>
+      </section>
+
+      <!-- COMUNIDADE -->
+      <section class="people" id="comunidade" aria-labelledby="people-title">
+        <div class="people__stage">
+          <div class="people__copy">
+            <h2 id="people-title">E quem mora ali?</h2>
+            <ol class="people__steps">
+              <li data-step="0"><b>27 moradores</b> do bairro Pérola responderam ao nosso questionário.</li>
+              <li data-step="1"><b>15 deles</b> (55,6%) acham a água do arroio ruim ou péssima.</li>
+              <li data-step="2">E <b>15</b> (55,6%) nunca ouviram falar em microplástico. Eles veem o lixo, mas não o que ele vira.</li>
+              <li data-step="3"><b>23</b> (85,2%) pedem mais campanhas de educação ambiental.</li>
+            </ol>
+          </div>
+          <div class="people__grid" data-people aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- AGIR -->
+      <section class="act" id="agir">
+        <h2>Agora você sabe.</h2>
+        <p class="lead">Mais da metade dos moradores que responderam (15 de 27) nunca tinha ouvido essa palavra. Três coisas que ajudam:</p>
+        <ul class="act__list">
+          <li>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 14h24M18 14v-4h12v4M15 14l2 26h14l2-26" /><path d="M21 20v14M27 20v14" /></svg>
+            <div><h3>Lixo no lixo</h3><p>Uma garrafa deixada na margem se quebra em pedaços cada vez menores, até sumir da vista. Nenhum plástico perto do arroio.</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18h20l-2 22H16z" /><path d="M19 18c0-5 2-8 5-8s5 3 5 8" /><path d="M10 40 38 8" /></svg>
+            <div><h3>Menos plástico descartável</h3><p>59,3% dos moradores usam sacolas e garrafas descartáveis com frequência ou todo dia. Trocar por reutilizáveis corta o problema na origem.</p></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 12h24v16H18l-6 6v-6H8z" /><path d="M36 18h4v14h-4v5l-5-5h-9" /></svg>
+            <div><h3>Conte para alguém</h3><p>Explique o que é microplástico para uma pessoa hoje. Foi a informação que mais faltou na nossa pesquisa.</p></div>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="credits">
+      <div class="credits__inner">
+        <h2>Poluição Invisível no Arroio do Curuzu: o impacto na vida das plantas</h2>
+        <dl class="credits__list">
+          <div><dt>Pesquisa</dt><dd>Bernardo Vignatti, Elaisa Corso, Gabriel Britz, Henrique de Bastiani, Nicolas Franção e Valentin Rocca</dd></div>
+          <div><dt>Orientação</dt><dd>Prof.ª Me. Mariluza Rizzon</dd></div>
+          <div><dt>Coordenação</dt><dd>Prof.ª Me. Andréia Borba, Prof.ª Elizete Baggio e Prof. Marcos Agnolin</dd></div>
+          <div><dt>Escola</dt><dd>Colégio São José · Método Investigativo · Turma 105 · Caxias do Sul, RS, 2026</dd></div>
+        </dl>
+        <p class="credits__license">
+          Textos, dados, fotos e ilustrações sob licença
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br" rel="license noopener noreferrer" target="_blank">CC BY-NC 4.0</a>.
+          Código sob licença MIT. Fontes Bricolage Grotesque e Atkinson Hyperlegible Next (SIL OFL 1.1). Este site não usa cookies nem coleta dados.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

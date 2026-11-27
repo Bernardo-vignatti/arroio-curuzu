@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+*.log
+.env
+
+# impeccable: pastas de trabalho
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+
+# não vão para o GitHub: originais pesados, PDF ainda sem autorização, config local
+fotos/
+docs/referencias/
+public/artigo-completo.pdf
+.claude/
