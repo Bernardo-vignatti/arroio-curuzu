@@ -35,7 +35,7 @@ for (const a of $$<HTMLAnchorElement>('a[href^="#"]')) {
 /* ---------- versão celular x PC ----------
    A mesma consulta está no CSS (style.css, "VERSÃO CELULAR"). Se o modo mudar
    (janela redimensionada, tablet girado), a página recarrega na outra versão. */
-const PHONE_QUERY = '(max-width: 767px), (pointer: coarse) and (max-width: 900px)'
+const PHONE_QUERY = '(max-width: 767px), (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px)'
 const phoneMQ = matchMedia(PHONE_QUERY)
 const PHONE = phoneMQ.matches
 document.documentElement.classList.toggle('is-phone', PHONE)
@@ -63,9 +63,9 @@ if (PHONE) {
      encher a tela, mostrando o papel do filtro e uma frase. */
   const placeLens = () => {
     const r = lensSlot.getBoundingClientRect()
-    const top = r.top + (scrollY - hero.offsetTop) // posição dentro do palco fixo
+    const top = r.top - lensSlot.parentElement!.getBoundingClientRect().top // relativo ao palco fixo (não muda com a barra do navegador)
     // centro e raio vêm do espaço reservado (no celular deitado ele fica à direita)
-    water.setHome(r.left + r.width / 2, top + r.height / 2, Math.max(48, Math.min(r.width * 0.46, innerWidth * 0.3, r.height / 2 - 4)), r.width / 2)
+    water.setHome(r.left + r.width / 2, top + r.height / 2, Math.max(48, Math.min(r.width * 0.46, innerWidth * 0.4, r.height / 2 - 4)), r.width / 2)
   }
   placeLens()
   addEventListener('resize', placeLens)
@@ -75,6 +75,7 @@ if (PHONE) {
   const copy = $$('.hero__title, .hero__hint, .hero__sub')
   const dive = $('.dive')
   const reveal = $('.hero__reveal')
+  let revealShow = 0
   const setOpen = (p: number) => {
     water.open = p
     const fade = smooth(clamp((p - 0.1) / 0.3))
@@ -84,8 +85,9 @@ if (PHONE) {
     }
     dive.style.opacity = String(1 - smooth(clamp(p / 0.12)))
     dive.style.pointerEvents = p > 0.05 ? 'none' : ''
-    const show = smooth(clamp((p - 0.52) / 0.2))
-    reveal.style.opacity = String(show)
+    revealShow = smooth(clamp((p - 0.52) / 0.2))
+    const show = revealShow
+    reveal.style.opacity = String(show * water.lens.onTarget)
     reveal.style.translate = `0 calc(-50% + ${(1 - show) * 24}px)`
   }
   setOpen(0)
@@ -111,6 +113,9 @@ if (PHONE) {
     const r = hero.getBoundingClientRect()
     water.lens.onTarget = clamp((r.bottom - innerHeight * 0.55) / (innerHeight * 0.4)) // some antes do texto seguinte entrar
     if (r.bottom < 0) water.lens.on = 0
+    // o texto do papel some junto com a lente; com o papel aberto, o topo usa as cores do papel
+    reveal.style.opacity = String(revealShow * water.lens.onTarget)
+    if (r.bottom > 0) masthead.classList.toggle('on-paper', water.open > 0.5 && water.lens.onTarget > 0.5)
     hideMastheadOnScroll()
   })
 } else {

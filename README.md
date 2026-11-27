@@ -12,7 +12,10 @@ Site da mostra científica da Turma 105 do Colégio São José, sobre o artigo d
 | `fotos/cebolinhas/` | Fotos originais dos bulbos e raízes |
 | `fotos/microscopio/` | Imagens originais do microscópio |
 | `src/` | Código do site (TypeScript, CSS) |
-| `public/` | Arquivos servidos como estão (fotos já otimizadas, PDF) |
+| `public/` | Arquivos servidos como estão (fotos já otimizadas, fontes) |
+| `placa/` | Arte A5 da plaquinha de acrílico (`placa-a5.pdf` para imprimir) |
+| `docs/qr/` | QR code avulso (SVG e PNG) |
+| `scripts/` | Geradores do QR (`qr.mjs`) e da plaquinha (`placa.mjs`) |
 
 As fotos em `fotos/` são os originais e não vão para o site. Antes, elas são comprimidas e copiadas para `public/`.
 

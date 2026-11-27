@@ -203,11 +203,26 @@ Mobile-first single column with a fluid side gutter (`spacing.gutter`, 1.25rem t
 - Growth: 300vh. Progress maps day 1 → 7 and holds day 7 for the last 12%. A range slider mirrors it and moves the scroll position with it.
 - Community: 420vh, four equal steps.
 
-**Breakpoints.**
-- Below 900px: the journey stage is a narrow 3.4rem river column spanning the full height, with the stop panel on top and the plant below in a two-column row (plant | counter and legend). Decorative river landscape is hidden; stop numbers grow to stay legible. The three water facts stay in three columns.
+**Two versions, one page: phone and PC.** The phone version is a different composition, not the PC version shrunk. It is chosen by one media query, `(max-width: 767px), (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px)`, which appears in `main.ts` (`PHONE_QUERY`, which sets `html.is-phone`) and in the "VERSÃO CELULAR" block of `style.css`. If the result changes, the page reloads in the other version.
+
+- **Phone opening (scroll scene).**
+  - `.hero` is 280svh tall and holds a sticky `100svh` stage.
+  - Reading order: title, lens slot, hint ("Role para olhar mais de perto."), subtitle, then the full-width "Olhar de perto" button in the thumb zone. `.hero__copy` uses `display: contents` so its children join that order.
+  - **The lens opens with scroll.** It rests in its slot at radius `min(46% of slot width, 40vw, half slot height)` and drifts sideways. Between 10% and 55% of the scene it opens (smoothstep) until it covers the screen: radius up to half the screen diagonal + 24px, zoom 3.2 → 5.4, about 22 → 90 particles visible inside.
+  - The text fades out early in the scene.
+  - **Reveal.** From 52% to 72%, `.hero__reveal` appears in ink on the paper, behind a halo of paper colour: "De perto, a história é outra.", then a hedged sentence, then the label "Ilustração…".
+  - **Leaving the scene.** The paper and the reveal fade together while the scene scrolls away. While the paper is open, the masthead switches to its paper colours.
+  - The button scrolls to 80% of the scene; it never skips it.
+- **PC opening.** The lens follows the mouse over the water and drifts on its own after 3s idle (70% / 52%, radius `min(20vh, 170px)`).
+- **Phone journey.** The vertical river becomes a horizontal strip (`.river-h`) at the top, labelled Rural / Transição / Urbano, with the marker riding it. Below it come the stop panel, then the plant (plant | counter). The three water facts become one row each.
+- **Phone lying down** (`.is-phone` + landscape + max-height 500px).
+  - The opening splits into two columns: text and button on the left, lens on the right, with the lens centred on its own slot.
+  - The journey becomes two columns under the strip.
+- **Micrograph strip.** On the phone, a "Deslize as fotos para o lado" hint sits above it.
+
+**Breakpoints on the PC version.**
 - 900px and up: the journey becomes three columns (9rem river | panel | plant, plant capped at `min(80svh, 46rem)`), and explain, method and community become two columns. Credits split into two columns.
 - 1180px and up: the fixed depth gauge appears at the right edge; pinned stages reserve 9–10rem of right padding for it.
-- Canvas lens: under 700px wide it sits centred at 62% height with radius `min(30vw, 130px)`; wider, it sits at 70% / 52% with radius `min(20vh, 170px)`.
 
 **Edges.** Safe-area insets pad the masthead top and the credits bottom; stages use `svh` so mobile toolbars do not crop them; the page clips horizontal overflow. The micrograph strip scrolls horizontally with mandatory snap and inline scroll padding equal to the gutter.
 

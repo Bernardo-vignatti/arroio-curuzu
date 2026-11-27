@@ -179,6 +179,7 @@ b {
   text-decoration: none;
 }
 .masthead__mark {
+  min-height: 44px; /* alvo de toque */
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -1156,7 +1157,7 @@ td:last-child {
    Mesma consulta do main.ts (PHONE_QUERY). No celular a página não é o PC
    encolhido: a abertura vira uma cena de rolagem e o rio vira uma faixa.
    ===================================================================== */
-@media (max-width: 767px), (pointer: coarse) and (max-width: 900px) {
+@media (max-width: 767px), (pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px) {
   .only-pc {
     display: none;
   }
@@ -1182,7 +1183,7 @@ td:last-child {
   }
   .hero__title {
     order: 1;
-    font-size: clamp(3rem, 1.2rem + 9.6vw, 4.4rem);
+    font-size: min(4.4rem, 13.6vw); /* "parece limpa." cabe em 2 linhas até 360px */
     margin: 0;
   }
   .hero__lens {
@@ -1222,7 +1223,7 @@ td:last-child {
     opacity: 0;
     pointer-events: none;
     /* halo de papel atrás do texto, para as fibras não atrapalharem a leitura */
-    background: radial-gradient(closest-side, rgb(236 235 226 / 0.94) 60%, rgb(236 235 226 / 0));
+    background: radial-gradient(closest-side, rgb(236 235 226 / 0.96) 78%, rgb(236 235 226 / 0));
   }
   .hero__reveal p {
     font-size: 1.08rem;

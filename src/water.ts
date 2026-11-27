@@ -293,13 +293,15 @@ export class Water {
       const zoom = this.zoom
       ctx.save()
       ctx.globalAlpha = L.on
-      // sombra da lente na água
-      ctx.beginPath()
-      ctx.arc(L.x, L.y + 10, R + 14, 0, Math.PI * 2)
-      ctx.fillStyle = 'rgba(0,0,0,0.35)'
-      ctx.filter = 'blur(14px)'
-      ctx.fill()
-      ctx.filter = 'none'
+      // sombra da lente na água (gradiente: mais leve que blur e igual no Safari);
+      // aberta além da tela, não precisa de sombra
+      if (R < Math.min(w, h) / 2) {
+        const sh = ctx.createRadialGradient(L.x, L.y + 10, R * 0.9, L.x, L.y + 10, R + 26)
+        sh.addColorStop(0, 'rgba(0,0,0,0.38)')
+        sh.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = sh
+        ctx.fillRect(L.x - R - 30, L.y - R - 20, (R + 30) * 2, (R + 40) * 2)
+      }
 
       ctx.beginPath()
       ctx.arc(L.x, L.y, R, 0, Math.PI * 2)
