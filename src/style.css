@@ -199,7 +199,11 @@ b {
   stroke: var(--plastic);
 }
 .masthead__pdf {
-  border-bottom: 1px solid currentColor;
+  min-height: 44px; /* alvo de toque */
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline !important;
+  text-underline-offset: 0.3em;
 }
 
 /* ---------- profundímetro ---------- */

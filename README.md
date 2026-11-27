@@ -46,4 +46,4 @@ A cada `git push` na branch `main`, o GitHub Actions (`.github/workflows/deploy.
 
 O site não usa cookies, não tem formulários e não faz nenhuma requisição a outros domínios. Ele vem com uma política de segurança (CSP). As fotos publicadas foram reconvertidas sem metadados de GPS ou EXIF.
 
-As fotos originais (`fotos/`) e os PDFs (`docs/referencias/`) ficam só no computador e não vão para o GitHub.
+As fotos originais (`fotos/`) e os PDFs (`docs/referencias/`) ficam só no computador e não vão para o GitHub. A exceção é uma cópia do artigo em `public/artigo-completo.pdf`, publicada com autorização do grupo para quem quiser ler no site.
