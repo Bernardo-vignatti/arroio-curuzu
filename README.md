@@ -1,49 +1,90 @@
-# Poluição Invisível no Arroio do Curuzu: site da mostra
+<div align="center">
 
-Site da mostra científica da Turma 105 do Colégio São José, sobre o artigo do grupo.
+<img src="public/favicon.svg" width="72" alt="">
 
-## Pastas
+# Poluição Invisível no Arroio do Curuzu
 
-| Pasta | O que vai nela |
+**Site interativo de uma pesquisa escolar sobre a água de um arroio em Flores da Cunha (RS).**<br>
+O visitante desce o arroio e vê a raiz da cebola crescer cada vez menos, da zona rural à urbana.
+
+[![Publicação](https://github.com/Bernardo-vignatti/arroio-curuzu/actions/workflows/deploy.yml/badge.svg)](https://github.com/Bernardo-vignatti/arroio-curuzu/actions/workflows/deploy.yml)
+[![Código MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-7fc8a9)](LICENSE)
+[![Conteúdo CC BY-NC 4.0](https://img.shields.io/badge/conte%C3%BAdo-CC%20BY--NC%204.0-7fc8a9)](LICENCA-CONTEUDO.md)
+![TypeScript](https://img.shields.io/badge/TypeScript-Vite-3178c6?logo=typescript&logoColor=white)
+
+[**Abrir o site**](https://bernardo-vignatti.github.io/arroio-curuzu/) · [Ler o artigo (PDF)](public/artigo-completo.pdf)
+
+<img src="docs/images/abertura.png" alt="Abertura do site: Essa água parece limpa, com uma lente de microscópio revelando partículas" width="100%">
+
+</div>
+
+## Por que existe
+
+O site foi feito para a mostra científica do Colégio São José (Turma 105), em novembro de 2026. As pessoas chegavam por um QR code ao lado do banner e tinham um ou dois minutos. Em vez de um texto longo, elas percorrem o arroio e veem os dados do próprio grupo.
+
+## Recursos
+
+| | |
 |---|---|
-| `docs/` | Plano do projeto ([PLANO.md](docs/PLANO.md)) |
-| `docs/referencias/` | Artigo completo e banner originais (PDF) |
-| `fotos/arroio/` | Fotos originais dos Pontos 1, 2 e 3 |
-| `fotos/cebolinhas/` | Fotos originais dos bulbos e raízes |
-| `fotos/microscopio/` | Imagens originais do microscópio |
-| `src/` | Código do site (TypeScript, CSS) |
-| `public/` | Arquivos servidos como estão (fotos já otimizadas, fontes) |
-| `placa/` | Arte A5 da plaquinha de acrílico (`placa-a5.pdf` para imprimir) |
-| `docs/qr/` | QR code avulso (SVG e PNG) |
-| `scripts/` | Geradores do QR (`qr.mjs`) e da plaquinha (`placa.mjs`) |
+| 🔬 **Lente de microscópio** | A água parece limpa até a lente passar por cima. |
+| 🏞️ **Descida do arroio** | Três pontos de coleta, do rural ao urbano, ligados à rolagem. |
+| 🌱 **Raízes dia a dia** | Os sete dias do experimento, desenhados com as medidas do artigo. |
+| 👥 **Comunidade** | Respostas de 27 moradores do bairro. |
+| 📱 **Celular primeiro** | Feito para abrir pelo QR code, com versão deitada. |
+| ♿ **Movimento reduzido** | O conteúdo continua completo sem as animações. |
 
-As fotos em `fotos/` são os originais e não vão para o site. Antes, elas são comprimidas e copiadas para `public/`.
+<table>
+<tr>
+<td width="33%"><img src="docs/images/ponto-2.png" alt="Ponto 2, zona de transição"></td>
+<td width="33%"><img src="docs/images/microscopio.png" alt="Fotos de microscópio das partículas"></td>
+<td width="33%"><img src="docs/images/comunidade.png" alt="Pesquisa com os moradores"></td>
+</tr>
+</table>
 
-## Rodar no computador
+## Resultados da pesquisa
 
-```
+Comprimento médio das raízes depois de 7 dias:
+
+| Amostra | Raiz | Inibição |
+|---|---|---|
+| Controle (água mineral) | 4,5 cm | 0% |
+| Ponto 1, rural | 4,1 cm | 8,9% |
+| Ponto 2, transição | 3,5 cm | 22,2% |
+| Ponto 3, urbano | 2,9 cm | 35,6% |
+| Água mineral + microplásticos | 2,3 cm | 48,9% |
+
+> As partículas encontradas no arroio são **possíveis microplásticos**. Não houve análise espectroscópica para confirmar, e o efeito nas raízes pode vir de vários poluentes urbanos juntos.
+
+## Desenvolvimento
+
+```bash
 npm install
-npm run dev      # abre em http://localhost:5173
-npm run build    # gera a versão final em dist/
+npm run dev      # http://localhost:5173
+npm run build    # checa os tipos e gera dist/
 ```
 
-## Publicar
+Cada push na `main` publica o site no GitHub Pages. As animações usam GSAP e Lenis, as partículas são desenhadas em Canvas 2D e os gráficos em SVG.
 
-A cada `git push` na branch `main`, o GitHub Actions (`.github/workflows/deploy.yml`) gera o site e publica no GitHub Pages. No repositório, em **Settings → Pages**, a fonte precisa estar em **GitHub Actions**.
+<details>
+<summary><b>Estrutura do projeto</b></summary>
 
-## Documentos de design
-
-- `PRODUCT.md`: público, objetivo e dados do artigo (fonte da verdade dos números)
-- `DESIGN.md`: cores, fontes, movimento e componentes do site
-
-## Licenças
-
-- Código: MIT ([LICENSE](LICENSE))
-- Textos, dados, fotos e ilustrações: CC BY-NC 4.0 ([LICENCA-CONTEUDO.md](LICENCA-CONTEUDO.md))
-- Bibliotecas e fontes de terceiros: [CREDITOS-TERCEIROS.md](CREDITOS-TERCEIROS.md)
+```
+src/          código do site: dados, água, plantas e estilos
+public/       fotos otimizadas, fontes e artigo
+scripts/      geradores do QR code e da plaquinha
+placa/        arte A5 da plaquinha
+docs/         plano, QR code e imagens
+PRODUCT.md    público, objetivo e dados do artigo
+DESIGN.md     cores, fontes e movimento
+```
+</details>
 
 ## Privacidade
 
-O site não usa cookies, não tem formulários e não faz nenhuma requisição a outros domínios. Ele vem com uma política de segurança (CSP). As fotos publicadas foram reconvertidas sem metadados de GPS ou EXIF.
+Sem cookies, formulários ou requisições a outros domínios. As fotos foram publicadas sem GPS nem EXIF, e os originais não vão para o repositório.
 
-As fotos originais (`fotos/`) e os PDFs (`docs/referencias/`) ficam só no computador e não vão para o GitHub. A exceção é uma cópia do artigo em `public/artigo-completo.pdf`, publicada com autorização do grupo para quem quiser ler no site.
+## Créditos
+
+- **Grupo:** Bernardo Vignatti, Elaisa Corso, Gabriel Britz, Henrique de Bastiani, Nicolas Franção e Valentin Rocca.
+- **Orientação:** Prof.ª Me. Mariluza Rizzon.
+- **Licenças:** código em [MIT](LICENSE); textos, dados, fotos e ilustrações em [CC BY-NC 4.0](LICENCA-CONTEUDO.md); [bibliotecas e fontes de terceiros](CREDITOS-TERCEIROS.md).
